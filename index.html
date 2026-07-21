@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>مروم، لدينا مفاجأة لك!</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --cream: #F8F5F0;
+    --cream-dim: #efe9df;
+    --ink: #2b2620;
+    --gold: #C9A227;
+    --gold-bright: #F0D584;
+    --purple: #9B59B6;
+    --blue: #4A90D9;
+    --red: #E0435A;
+    --pink: #FF6FA8;
+    --silver: #D8D9DC;
+    --night: #07070c;
+    --night-2: #0e0e18;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    margin:0; padding:0; width:100%; height:100%;
+    overflow:hidden;
+    background: var(--cream);
+    font-family: 'Cairo', sans-serif;
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+
+  #app{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* ---------- ambient particle backgrounds ---------- */
+  #particles-day, #particles-night{
+    position: fixed; inset:0; width:100%; height:100%;
+    z-index: 1; pointer-events:none;
+  }
+  #particles-night{ opacity: 0; }
+
+  /* ---------- opening scene ---------- */
+  #scene-opening{
+    position: fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 50% 40%, #fffdfa 0%, var(--cream) 55%, var(--cream-dim) 100%);
+    z-index: 5;
+  }
+
+  .glow-orb{
+    position:absolute; border-radius:50%;
+    background: radial-gradient(circle, rgba(201,162,39,0.18) 0%, rgba(201,162,39,0) 70%);
+    pointer-events:none; z-index:2;
+  }
+  .orb1{ width:420px; height:420px; top:8%; left:10%; }
+  .orb2{ width:520px; height:520px; bottom:5%; right:8%; }
+
+  #prompt{
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: clamp(22px, 5.4vw, 40px);
+    color: var(--ink);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+    padding: 18px 30px;
+    white-space: nowrap;
+    text-shadow: 0 0 18px rgba(201,162,39,0.35), 0 0 40px rgba(201,162,39,0.15);
+    will-change: transform, left, top;
+  }
+
+  @keyframes floaty{
+    0%,100%{ margin-top: 0px; }
+    50%{ margin-top: -10px; }
+  }
+  #prompt.floating{ animation: floaty 3.2s ease-in-out infinite; }
+
+  /* ---------- night / cinematic + celebration scene ---------- */
+  #scene-night{
+    position: fixed; inset:0;
+    background: radial-gradient(ellipse at 50% 35%, var(--night-2) 0%, var(--night) 70%);
+    opacity: 0;
+    pointer-events:none;
+    z-index: 4;
+  }
+
+  .beam{
+    position:absolute; top:-10%; left:50%;
+    width: 420px; height: 130%;
+    transform: translateX(-50%) rotate(0deg);
+    background: conic-gradient(from 90deg at 50% 0%, rgba(240,213,132,0) 0deg, rgba(240,213,132,0.16) 8deg, rgba(240,213,132,0) 16deg);
+    filter: blur(6px);
+    z-index: 5;
+    pointer-events:none;
+  }
+
+  .light-ray-wrap{
+    position:absolute; inset:-20%;
+    z-index: 5; pointer-events:none;
+    opacity: 0;
+  }
+  .light-ray-wrap .ray{
+    position:absolute; top:50%; left:50%;
+    width: 200%; height: 6px;
+    background: linear-gradient(90deg, rgba(240,213,132,0) 0%, rgba(240,213,132,0.22) 50%, rgba(240,213,132,0) 100%);
+    transform-origin: 0 0;
+  }
+
+  #nameReveal{
+    position:absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%) scale(0.8);
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    font-size: clamp(52px, 13vw, 130px);
+    color: var(--gold-bright);
+    text-shadow: 0 0 30px rgba(240,213,132,0.75), 0 0 70px rgba(201,162,39,0.5);
+    opacity: 0;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  #bigLine{
+    position:absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    width: 88%;
+    text-align:center;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: clamp(22px, 5.6vw, 46px);
+    color: #fdf6e3;
+    text-shadow: 0 0 20px rgba(240,213,132,0.35);
+    opacity: 0;
+    z-index: 12;
+    line-height: 1.5;
+  }
+
+  #countdown{
+    position:absolute; top:50%; left:50%;
+    transform: translate(-50%,-50%) scale(0.6);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: clamp(90px, 22vw, 220px);
+    color: var(--gold-bright);
+    text-shadow: 0 0 40px rgba(240,213,132,0.85), 0 0 90px rgba(224,67,90,0.35);
+    opacity: 0;
+    z-index: 13;
+  }
+
+  #footerNote{
+    position:absolute; bottom: 5%; left:50%;
+    transform: translateX(-50%);
+    text-align:center; z-index: 14;
+    opacity: 0;
+    color: #f4e8c8;
+    font-family: 'Cairo', sans-serif;
+  }
+  #footerNote .l1{ font-weight: 800; font-size: clamp(16px,3vw,22px); margin-bottom:6px; }
+  #footerNote .l2{ font-weight: 400; font-size: clamp(12px,2.4vw,16px); opacity:0.85; }
+
+  #confetti-canvas{
+    position: fixed; inset:0; width:100%; height:100%;
+    z-index: 20; pointer-events:none;
+  }
+
+  .camera-flash{
+    position: fixed; inset:0; background: #fff;
+    opacity: 0; z-index: 25; pointer-events:none;
+  }
+
+  .smoke-puff{
+    position: fixed; bottom: -40px;
+    width: 140px; height: 140px; border-radius:50%;
+    background: radial-gradient(circle, rgba(200,200,210,0.22) 0%, rgba(200,200,210,0) 70%);
+    filter: blur(4px);
+    z-index: 6; pointer-events:none;
+  }
+
+  #black-veil{
+    position: fixed; inset:0; background:#000; opacity:0;
+    z-index: 30; pointer-events:none;
+  }
+
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+  @media (prefers-reduced-motion: reduce){
+    #prompt.floating{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div id="particles-day"></div>
+  <div id="particles-night"></div>
+
+  <div id="scene-opening">
+    <div class="glow-orb orb1"></div>
+    <div class="glow-orb orb2"></div>
+  </div>
+
+  <div id="prompt" class="floating" role="button" tabindex="0">اضغطي هنا</div>
+
+  <div id="scene-night">
+    <div class="beam"></div>
+    <div class="light-ray-wrap" id="rayWrap">
+      <div class="ray" style="transform: translate(-50%,-50%) rotate(0deg);"></div>
+      <div class="ray" style="transform: translate(-50%,-50%) rotate(30deg);"></div>
+      <div class="ray" style="transform: translate(-50%,-50%) rotate(60deg);"></div>
+      <div class="ray" style="transform: translate(-50%,-50%) rotate(90deg);"></div>
+      <div class="ray" style="transform: translate(-50%,-50%) rotate(120deg);"></div>
+      <div class="ray" style="transform: translate(-50%,-50%) rotate(150deg);"></div>
+    </div>
+    <div id="nameReveal">مروم</div>
+    <div id="bigLine"></div>
+    <div id="countdown"></div>
+    <div id="footerNote">
+      <div class="l1">Made with ❤️</div>
+      <div class="l2">صُنعت هذه المفاجأة خصيصًا لمروم</div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+  <div id="black-veil"></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+<script>
+(function(){
+
+  /* ================= AUDIO (procedural, no external files) ================= */
+  let audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+    } else if(audioCtx.state === 'suspended'){
+      audioCtx.resume();
+    }
+  }
+
+  function playBoom(){
+    if(!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, t0);
+    osc.frequency.exponentialRampToValueAtTime(35, t0 + 0.6);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.9, t0 + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + 1.2);
+
+    // noise burst layer
+    const bufferSize = audioCtx.sampleRate * 0.5;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.5, t0);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    noise.connect(lp).connect(nGain).connect(audioCtx.destination);
+    noise.start(t0);
+  }
+
+  function playBass(freq){
+    if(!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq || 90, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.7, t0 + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + 0.5);
+  }
+
+  function playSparkle(){
+    if(!audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    const notes = [880, 1046, 1318];
+    notes.forEach((f, i)=>{
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      const start = t0 + i*0.06;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(start); osc.stop(start + 0.32);
+    });
+  }
+
+  let victoryTimer = null;
+  function startVictoryMusic(){
+    if(!audioCtx) return;
+    const chords = [
+      [523.25, 659.25, 783.99],   // C E G
+      [587.33, 739.99, 880.00],   // D F# A
+      [659.25, 830.61, 987.77],   // E G# B
+      [698.46, 880.00, 1046.50],  // F A C
+    ];
+    let idx = 0;
+    function playChord(){
+      const t0 = audioCtx.currentTime;
+      chords[idx % chords.length].forEach((f)=>{
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + 0.95);
+      });
+      idx++;
+    }
+    playChord();
+    victoryTimer = setInterval(playChord, 750);
+  }
+  function stopVictoryMusic(){
+    if(victoryTimer){ clearInterval(victoryTimer); victoryTimer = null; }
+  }
+
+  /* ================= helpers ================= */
+  function wait(ms){ return new Promise(res=>setTimeout(res, ms)); }
+
+  /* ================= ambient day particles ================= */
+  let dayParticlesLoaded = false;
+  function initDayParticles(){
+    if(dayParticlesLoaded || typeof tsParticles === 'undefined') return;
+    dayParticlesLoaded = true;
+    tsParticles.load('particles-day', {
+      fpsLimit: 60,
+      particles: {
+        number: { value: 34, density: { enable: true, area: 900 } },
+        color: { value: ['#C9A227', '#e9d9a6', '#ffffff'] },
+        opacity: { value: { min: 0.15, max: 0.5 } },
+        size: { value: { min: 1, max: 3 } },
+        move: { enable: true, speed: 0.5, direction: 'top', random: true, straight: false, outModes: { default: 'out' } },
+        links: { enable: false }
+      },
+      interactivity: { events: { onHover: { enable: false }, onClick: { enable: false } } },
+      detectRetina: true
+    });
+  }
+
+  let nightParticlesLoaded = false;
+  function initNightParticles(){
+    if(nightParticlesLoaded || typeof tsParticles === 'undefined') return;
+    nightParticlesLoaded = true;
+    tsParticles.load('particles-night', {
+      fpsLimit: 60,
+      particles: {
+        number: { value: 60, density: { enable: true, area: 900 } },
+        color: { value: ['#F0D584', '#9B59B6', '#4A90D9', '#FF6FA8'] },
+        opacity: { value: { min: 0.2, max: 0.7 } },
+        size: { value: { min: 1, max: 3.4 } },
+        move: { enable: true, speed: 0.6, direction: 'none', random: true, outModes: { default: 'out' } },
+        links: { enable: false }
+      },
+      interactivity: { events: { onHover: { enable: false }, onClick: { enable: false } } },
+      detectRetina: true
+    });
+  }
+
+  /* ================= opening interactive prompt ================= */
+  const prompt = document.getElementById('prompt');
+  const sceneOpening = document.getElementById('scene-opening');
+  const sceneNight = document.getElementById('scene-night');
+  const blackVeil = document.getElementById('black-veil');
+
+  const messages = [
+    'اضغطي هنا',
+    'أمسكتِ بي! 😄',
+    'مرة ثانية؟!',
+    'يبدو أنكِ مصرة جدًا!',
+    'بقيت ضغطة واحدة فقط...'
+  ];
+  const moveDurations = [0.6, 0.5, 0.4, 0.32, 0.24];
+  let clickCount = 0;
+  let gameOver = false;
+
+  function pulseIdle(){
+    gsap.to(prompt, {
+      scale: 1.06,
+      duration: 0.5,
+      ease: 'power1.inOut',
+      yoyo: true,
+      repeat: 1,
+      delay: 3.4,
+      onComplete: pulseIdle
+    });
+  }
+  pulseIdle();
+
+  function movePromptRandom(duration){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const rect = prompt.getBoundingClientRect();
+    const margin = 24;
+    const maxX = Math.max(margin, w - rect.width - margin);
+    const maxY = Math.max(margin, h - rect.height - margin);
+    const x = margin + Math.random() * (maxX - margin);
+    const y = margin + Math.random() * (maxY - margin);
+
+    gsap.to(prompt, {
+      left: x + rect.width/2,
+      top: y + rect.height/2,
+      x: '-50%', y: '-50%',
+      duration: duration,
+      ease: 'back.out(1.6)'
+    });
+  }
+
+  // convert initial centered transform positioning to left/top model on first move
+  function primePosition(){
+    const rect = prompt.getBoundingClientRect();
+    prompt.style.left = (rect.left + rect.width/2) + 'px';
+    prompt.style.top = (rect.top + rect.height/2) + 'px';
+    prompt.style.transform = 'translate(-50%,-50%)';
+  }
+
+  function handlePromptActivate(e){
+    if(gameOver) return;
+    ensureAudio();
+    if(e && e.type === 'click') { /* mouse or synthesized touch->click */ }
+    if(clickCount === 0){ primePosition(); }
+    clickCount++;
+    prompt.classList.remove('floating');
+
+    if(clickCount < 5){
+      prompt.textContent = messages[clickCount];
+      movePromptRandom(moveDurations[clickCount-1]);
+      playSparkle();
+    } else {
+      triggerEnding();
+    }
+  }
+
+  prompt.addEventListener('click', handlePromptActivate);
+  prompt.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); handlePromptActivate(e); }
+  });
+
+  window.addEventListener('resize', function(){
+    if(clickCount > 0 && clickCount < 5 && !gameOver){
+      // keep prompt safely on-screen after orientation/resize changes
+      const rect = prompt.getBoundingClientRect();
+      const w = window.innerWidth, h = window.innerHeight;
+      const nx = Math.min(Math.max(rect.left + rect.width/2, 40), w - 40);
+      const ny = Math.min(Math.max(rect.top + rect.height/2, 40), h - 40);
+      prompt.style.left = nx + 'px';
+      prompt.style.top = ny + 'px';
+    }
+  });
+
+  /* ================= confetti setup ================= */
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const myConfetti = confetti.create(confettiCanvas, { resize: true, useWorker: false });
+  const FIREWORK_COLORS = ['#D4AF37', '#9B59B6', '#4A90D9', '#E0435A', '#FF6FA8', '#D8D9DC'];
+
+  function fireworkBurst(originX, originY, big){
+    myConfetti({
+      particleCount: big ? 160 : 90,
+      spread: big ? 130 : 80,
+      startVelocity: big ? 55 : 40,
+      gravity: 0.85,
+      ticks: 220,
+      scalar: big ? 1.3 : 1,
+      colors: FIREWORK_COLORS,
+      origin: { x: originX, y: originY },
+      shapes: ['circle', 'square']
+    });
+  }
+
+  function fireworksAllCorners(big){
+    fireworkBurst(0.06, 0.15, big);
+    fireworkBurst(0.94, 0.15, big);
+    fireworkBurst(0.06, 0.85, big);
+    fireworkBurst(0.94, 0.85, big);
+    fireworkBurst(0.5, 0.4 + Math.random()*0.2, big);
+    fireworkBurst(Math.random(), Math.random()*0.5, big);
+  }
+
+  let fireworksInterval = null;
+  function startFireworksLoop(durationMs, thenLowFrequency){
+    fireworksAllCorners(true);
+    let elapsed = 0;
+    const tick = 550;
+    fireworksInterval = setInterval(function(){
+      fireworksAllCorners(Math.random() > 0.55);
+      elapsed += tick;
+      if(elapsed >= durationMs){
+        clearInterval(fireworksInterval);
+        if(thenLowFrequency) startLowFrequencyFireworks();
+      }
+    }, tick);
+  }
+  function startLowFrequencyFireworks(){
+    fireworksInterval = setInterval(function(){
+      fireworkBurst(Math.random(), Math.random()*0.5, Math.random() > 0.6);
+    }, 2200);
+  }
+
+  /* ================= camera flashes ================= */
+  function spawnCameraFlash(){
+    const flash = document.createElement('div');
+    flash.className = 'camera-flash';
+    document.getElementById('app').appendChild(flash);
+    gsap.timeline({ onComplete: ()=> flash.remove() })
+      .to(flash, { opacity: 0.55, duration: 0.06 })
+      .to(flash, { opacity: 0, duration: 0.35 });
+  }
+  let flashInterval = null;
+  function startCameraFlashes(durationMs){
+    let elapsed = 0;
+    flashInterval = setInterval(function(){
+      spawnCameraFlash();
+      elapsed += 700;
+      if(elapsed >= durationMs){ clearInterval(flashInterval); }
+    }, 700 + Math.random()*500);
+  }
+
+  /* ================= smoke puffs ================= */
+  function spawnSmoke(){
+    const puff = document.createElement('div');
+    puff.className = 'smoke-puff';
+    const x = Math.random() * window.innerWidth;
+    puff.style.left = x + 'px';
+    puff.style.opacity = 0;
+    document.getElementById('app').appendChild(puff);
+    gsap.timeline({ onComplete: ()=> puff.remove() })
+      .to(puff, { opacity: 0.5, duration: 1.2 })
+      .to(puff, { y: -(window.innerHeight * 0.6 + Math.random()*200), x: (Math.random()-0.5)*160, opacity: 0, scale: 1.8, duration: 6, ease: 'sine.out' }, 0);
+  }
+  let smokeInterval = null;
+  function startSmoke(durationMs){
+    let elapsed = 0;
+    smokeInterval = setInterval(function(){
+      spawnSmoke();
+      elapsed += 900;
+      if(elapsed >= durationMs){ clearInterval(smokeInterval); }
+    }, 900);
+  }
+
+  /* ================= screen shake ================= */
+  function shakeScreen(intensity, duration){
+    const app = document.getElementById('app');
+    gsap.timeline()
+      .to(app, { x: intensity, y: -intensity*0.6, duration: 0.05 })
+      .to(app, { x: -intensity, y: intensity*0.5, duration: 0.05 })
+      .to(app, { x: intensity*0.6, y: -intensity*0.3, duration: 0.05 })
+      .to(app, { x: -intensity*0.4, y: intensity*0.2, duration: 0.05 })
+      .to(app, { x: 0, y: 0, duration: 0.08 });
+  }
+
+  /* ================= big line sequencing ================= */
+  const bigLine = document.getElementById('bigLine');
+  function showLine(text, holdMs, extraStyle){
+    return new Promise(function(resolve){
+      bigLine.textContent = text;
+      bigLine.style.fontSize = '';
+      if(extraStyle && extraStyle.fontSize){ bigLine.style.fontSize = extraStyle.fontSize; }
+      gsap.fromTo(bigLine, { opacity: 0, y: 14 }, {
+        opacity: 1, y: 0, duration: 0.7, ease: 'power2.out',
+        onComplete: function(){
+          setTimeout(function(){
+            gsap.to(bigLine, { opacity: 0, y: -14, duration: 0.6, ease: 'power2.in', onComplete: resolve });
+          }, holdMs);
+        }
+      });
+    });
+  }
+
+  /* ================= countdown ================= */
+  const countdownEl = document.getElementById('countdown');
+  function showCountdownNumber(n){
+    return new Promise(function(resolve){
+      countdownEl.textContent = n;
+      playBass(70 + (3-n)*20);
+      shakeScreen(10, 0.3);
+      gsap.fromTo(countdownEl, { opacity: 0, scale: 0.5 }, {
+        opacity: 1, scale: 1.15, duration: 0.35, ease: 'back.out(2)',
+        onComplete: function(){
+          setTimeout(function(){
+            gsap.to(countdownEl, { opacity: 0, scale: 0.8, duration: 0.3, ease: 'power1.in', onComplete: resolve });
+          }, 550);
+        }
+      });
+    });
+  }
+
+  /* ================= main trigger ================= */
+  async function triggerEnding(){
+    gameOver = true;
+    prompt.removeEventListener('click', handlePromptActivate);
+    ensureAudio();
+
+    await wait(500);
+
+    // fade opening scene to black
+    await new Promise(function(resolve){
+      gsap.to(blackVeil, { opacity: 1, duration: 0.9, ease: 'power2.inOut', onComplete: resolve });
+    });
+    playBoom();
+    sceneOpening.style.display = 'none';
+    prompt.style.display = 'none';
+
+    // reveal night scene beneath the veil, then lift veil
+    gsap.set(sceneNight, { opacity: 1, pointerEvents: 'auto' });
+    initNightParticles();
+    gsap.to('#particles-night', { opacity: 1, duration: 1.2 });
+    await wait(150);
+    await new Promise(function(resolve){
+      gsap.to(blackVeil, { opacity: 0, duration: 1.1, ease: 'power2.inOut', onComplete: resolve });
+    });
+
+    await runCinematic();
+  }
+
+  async function runCinematic(){
+    // name reveal
+    gsap.to('#rayWrap', { opacity: 1, duration: 1.2 });
+    gsap.fromTo('#rayWrap', { rotation: 0 }, { rotation: 360, duration: 40, repeat: -1, ease: 'none' });
+    gsap.fromTo('#nameReveal', { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' });
+
+    await wait(2000);
+
+    await new Promise(function(resolve){
+      gsap.to('#nameReveal', { opacity: 0, scale: 1.08, duration: 0.9, ease: 'power1.in', onComplete: resolve });
+    });
+
+    await showLine('أحسنتِ يا بطلة!', 1800);
+    await showLine('ألف ألف مبروك يا مروم! 🎉', 2000);
+    await showLine('لقد تعبتِ كثيرًا طوال هذه السنة.', 2200);
+    await showLine('واليوم... جاء وقت الاحتفال.', 2000);
+
+    await wait(400);
+    await showCountdownNumber(3);
+    await showCountdownNumber(2);
+    await showCountdownNumber(1);
+
+    launchCelebration();
+  }
+
+  async function launchCelebration(){
+    playBoom();
+    shakeScreen(22, 0.5);
+    startVictoryMusic();
+    startFireworksLoop(20000, true);
+    startCameraFlashes(20000);
+    startSmoke(24000);
+
+    await wait(600);
+    await showLine('🎓 أحسنتِ يا بطلة! 🎓', 2200, { fontSize: 'clamp(28px, 7vw, 56px)' });
+    await showLine('ألف مبروك يا مروم!', 2000, { fontSize: 'clamp(26px, 6vw, 50px)' });
+    await showLine('وما بقى شي...', 1800);
+    await showLine('شدي حيلج!', 1800);
+    await showLine('إحنا كلنا فخورين بيج ❤️', 2200);
+
+    await showLine('الأبطال لا يتوقفون قبل خط النهاية.', 2200);
+    await showLine('وأنتِ واحدة منهم.', 1800);
+    await showLine('رحلتك ما زالت مستمرة...', 2000);
+    await showLine('لكننا نعلم أنكِ ستصلين.', 2200);
+
+    stopVictoryMusic();
+
+    gsap.to('#footerNote', { opacity: 1, duration: 1.4, ease: 'power2.out' });
+  }
+
+  /* ================= init ================= */
+  initDayParticles();
+
+  document.addEventListener('touchstart', function(){ ensureAudio(); }, { once: true, passive: true });
+
+})();
+</script>
+</body>
+</html>
